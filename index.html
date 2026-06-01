@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUICK CLASH Verification</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at center, #1a1528, #0d0a15);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .user-info {
+            text-align: left;
+        }
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #d1c4e9;
+        }
+        .user-id {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 2px;
+        }
+        .status-badge {
+            background: rgba(156, 39, 176, 0.2);
+            color: #e040fb;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid rgba(240, 64, 251, 0.3);
+        }
+        .scan-circle {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid rgba(255,255,255,0.03);
+        }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #00e5ff;
+            border-bottom-color: #7c4dff;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .check-icon {
+            display: none;
+            width: 80px;
+            height: 80px;
+            background: #00e676;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #0d0a15;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+        }
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 40px;
+            height: 20px;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #7c4dff, #00e5ff);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(124, 77, 255, 0.3);
+            transition: all 0.3s;
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.7);
+            margin-top: 12px;
+            box-shadow: none;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="user-info">
+            <div class="user-name" id="username">LOADING...</div>
+            <div class="user-id" id="userid">ID: --------</div>
+        </div>
+        <div class="status-badge" id="status-text">SCANNING</div>
+    </div>
+
+    <div class="scan-circle">
+        <div class="scan-line" id="scanner"></div>
+        <div class="check-icon" id="check">✓</div>
+    </div>
+
+    <div class="title" id="main-title">Device Verification</div>
+    <div class="subtitle" id="sub-title">Scanning your device authenticity...</div>
+
+    <button class="btn" id="main-btn" style="display: none;" onclick="completeVerification()">CONTINUE TO BOT</button>
+    <button class="btn btn-secondary" id="sec-btn">Switched to mobile network</button>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    // Telegram User Data Load
+    const user = tg.initDataUnsafe?.user;
+    if(user) {
+        document.getElementById('username').innerText = (user.first_name + ' ' + (user.last_name || '')).toUpperCase();
+        document.getElementById('userid').innerText = 'ID: ' + user.id;
+    } else {
+        document.getElementById('username').innerText = "ZAIN GAMING";
+        document.getElementById('userid').innerText = "ID: 8317226373";
+    }
+
+    const subtitles = [
+        "Verifying device authenticity...",
+        "Completing system authorization...",
+        "Hardware security handshake successful!"
+    ];
+    let step = 0;
+
+    const interval = setInterval(() => {
+        if(step < subtitles.length) {
+            document.getElementById('sub-title').innerText = subtitles[step];
+            step++;
+        } else {
+            clearInterval(interval);
+            // Complete State
+            document.getElementById('scanner').style.display = 'none';
+            document.getElementById('check').style.display = 'flex';
+            document.getElementById('status-text').innerText = 'VERIFIED';
+            document.getElementById('status-text').style.background = 'rgba(0, 230, 118, 0.2)';
+            document.getElementById('status-text').style.color = '#00e676';
+            document.getElementById('status-text').style.borderColor = 'rgba(0, 230, 118, 0.4)';
+            document.getElementById('main-title').innerText = 'Verification Complete';
+            document.getElementById('sub-title').innerText = 'Your device has been verified successfully.';
+            document.getElementById('main-btn').style.display = 'block';
+            document.getElementById('sec-btn').style.display = 'none';
+        }
+    }, 1500);
+
+    function completeVerification() {
+        tg.sendData("VERIFIED_SUCCESS");
+        tg.close();
+    }
+</script>
+</body>
+</html>
